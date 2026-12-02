@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eyhab ELD — Concept Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --n950:#050E1F; --n900:#081731; --n800:#0C2147; --n700:#16325F; --n600:#24467C;
+  --bg:#F2F4F8; --card:#FFFFFF; --line:#E3E8EF; --line2:#EEF1F5;
+  --text:#0A1730; --muted:#5F6B82; --faint:#94A0B4;
+  --green:#17A673; --green2:#22C383; --greenBg:#E6F6EF;
+  --D:#17A673; --ON:#E29A12; --SB:#5866E8; --OFF:#8C99AF;
+  --red:#D9434B; --redBg:#FCEBEC; --amberBg:#FDF3E1;
+  --r:20px;
+  --shadow:0 1px 2px rgba(8,23,49,.05),0 6px 20px -8px rgba(8,23,49,.14);
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Manrope,system-ui,sans-serif;color:var(--text);background:
+  radial-gradient(1200px 700px at 75% 20%,#12305f 0%,transparent 60%),
+  radial-gradient(900px 600px at 10% 90%,#0d2a4a 0%,transparent 60%),var(--n950);
+  overflow:hidden;font-feature-settings:"tnum" 1}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- Stage ---------- */
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:72px}
+.side{width:300px;color:#C9D4E6;display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,var(--green2),#0F8A5E);display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;box-shadow:0 8px 24px -8px rgba(34,195,131,.6)}
+.brand b{display:block;color:#fff;font-size:17px;letter-spacing:-.01em}
+.brand span{font-size:12px;color:#8496B4}
+.side h1{font-size:30px;line-height:1.12;color:#fff;letter-spacing:-.025em;font-weight:700;text-wrap:balance}
+.side p{font-size:14px;line-height:1.55;color:#93A3BF;text-wrap:pretty}
+.ctl{display:flex;flex-direction:column;gap:10px}
+.ctl label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#6F81A1;font-weight:700}
+.seg{display:flex;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:3px}
+.seg button{flex:1;padding:8px 6px;border-radius:9px;font-size:13px;font-weight:600;color:#A8B6CD}
+.seg button.on{background:#fff;color:var(--n900)}
+.ghost{padding:9px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);font-size:13px;font-weight:600;color:#C9D4E6;text-align:left}
+.ghost:hover{background:rgba(255,255,255,.06)}
+.disc{font-size:11.5px;line-height:1.5;color:#6F81A1;border-top:1px solid rgba(255,255,255,.08);padding-top:18px}
+@media (max-width:900px){.side{display:none}}
+
+/* ---------- Phone ---------- */
+.phone-wrap{width:390px;height:844px;transform-origin:center;flex:none}
+.phone{position:relative;width:390px;height:844px;border-radius:54px;background:#000;padding:11px;box-shadow:0 0 0 2px #2a3446,0 40px 90px -20px rgba(0,0,0,.7),0 0 0 9px #0d1422}
+.screen{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:var(--bg)}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:118px;height:34px;background:#000;border-radius:20px;z-index:60}
+.sbar{position:absolute;top:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font-size:15px;font-weight:700;z-index:50;color:#fff;pointer-events:none}
+.sbar .ic{display:flex;gap:6px;align-items:center}
+.sbar.dark{color:var(--text)}
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding-bottom:110px;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.view.hidden{display:none}
+
+/* ---------- Bottom nav ---------- */
+.nav{position:absolute;left:0;right:0;bottom:0;height:88px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 10px 0;z-index:40}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;padding-top:4px;font-size:11px;font-weight:700;color:var(--faint);position:relative}
+.nav button svg{width:23px;height:23px}
+.nav button.on{color:var(--n800)}
+.nav button.on::before{content:"";position:absolute;top:-9px;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--green)}
+.homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#0A1730;z-index:70;opacity:.85}
+
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- Dashboard ---------- */
+.hero{position:relative;padding:62px 20px 92px;color:#fff;background:var(--n900);overflow:hidden}
+.hero-img{position:absolute;inset:0;background-size:cover;background-position:62% 45%;opacity:.55}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,23,49,.55) 0%,rgba(8,23,49,.72) 45%,var(--n900) 100%),linear-gradient(90deg,rgba(8,23,49,.85),rgba(8,23,49,.1))}
+.hero > *:not(.hero-img){position:relative;z-index:1}
+.hrow{display:flex;align-items:center;gap:12px}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#2C548F,#16325F);display:grid;place-items:center;font-weight:800;font-size:16px;border:2px solid rgba(255,255,255,.25)}
+.hello small{display:block;font-size:12.5px;color:#A9B8D2;font-weight:600}
+.hello b{font-size:21px;letter-spacing:-.02em;font-weight:800}
+.iconbtn{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;margin-left:auto;position:relative}
+.iconbtn .dot{position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:#F5B62A;border:2px solid var(--n800)}
+.vehicle{margin-top:18px;display:flex;align-items:center;gap:10px;font-size:13px;color:#C8D3E6}
+.vehicle .vi{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center}
+.vehicle b{color:#fff;font-weight:700;display:block;font-size:14px}
+.chips{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:#E3EAF5}
+.chip.ok{background:rgba(34,195,131,.16);border-color:rgba(34,195,131,.35);color:#9BF0C8}
+.chip .pulse{width:7px;height:7px;border-radius:50%;background:var(--green2);box-shadow:0 0 0 0 rgba(34,195,131,.7);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,195,131,.6)}70%{box-shadow:0 0 0 7px rgba(34,195,131,0)}100%{box-shadow:0 0 0 0 rgba(34,195,131,0)}}
+.chip svg.i{width:14px;height:14px}
+
+.wrap{padding:0 16px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid rgba(8,23,49,.04)}
+.hos{margin-top:-74px;padding:18px 18px 16px;position:relative;z-index:2}
+.hos-top{display:flex;gap:16px;align-items:center}
+.ring{position:relative;width:148px;height:148px;flex:none}
+.ring svg{width:148px;height:148px;transform:rotate(-90deg)}
+.ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring-c small{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.ring-c b{font-size:29px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:3px 0 1px}
+.ring-c span{font-size:11.5px;color:var(--faint);font-weight:600}
+.cur{flex:1;min-width:0}
+.cur small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.badge{display:inline-flex;align-items:center;gap:7px;margin:7px 0 6px;padding:6px 11px 6px 9px;border-radius:10px;font-weight:800;font-size:15px}
+.badge i{width:9px;height:9px;border-radius:50%;background:currentColor}
+.badge.live i{animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.cur .since{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.5}
+.cur .since b{color:var(--text)}
+.bars{margin-top:16px;display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line2);padding-top:14px}
+.bar-h{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-bottom:6px}
+.bar-h span{color:var(--muted);font-weight:600}
+.track{height:7px;border-radius:9px;background:var(--line2);overflow:hidden}
+.fill{height:100%;border-radius:9px;transition:width .6s}
+.warn-line{font-size:11.5px;font-weight:700;color:var(--ON);margin-top:-2px;display:flex;gap:6px;align-items:center}
+
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:6px 4px -4px}
+.sec-h h3{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.sec-h button{font-size:12.5px;font-weight:700;color:var(--green)}
+.duty{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dt{background:var(--card);border-radius:16px;padding:11px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;border:1.5px solid var(--line);transition:all .2s;box-shadow:0 1px 2px rgba(8,23,49,.04)}
+.dt .code{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff}
+.dt b{font-size:11.5px;font-weight:700;line-height:1.15;text-align:center}
+.dt span{font-size:11px;color:var(--muted);font-weight:600;font-family:var(--mono)}
+.dt.on{border-color:currentColor;box-shadow:0 6px 18px -8px currentColor}
+.dt:active{transform:scale(.97)}
+
+.cta{height:62px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:800;letter-spacing:-.01em;color:#fff;background:linear-gradient(180deg,#1DB97B,#12996A);box-shadow:0 12px 26px -12px rgba(23,166,115,.85),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .15s}
+.cta:active{transform:scale(.98)}
+.cta.navy{background:linear-gradient(180deg,var(--n700),var(--n800));box-shadow:0 12px 26px -12px rgba(12,33,71,.8),inset 0 1px 0 rgba(255,255,255,.12)}
+.cta svg.i{width:22px;height:22px}
+.cta-sub{display:flex;justify-content:center;gap:6px;align-items:center;font-size:12px;color:var(--muted);font-weight:600;margin-top:-4px}
+.cta-sub svg.i{width:14px;height:14px}
+
+.sum{padding:16px}
+.tabs{display:flex;background:var(--bg);border-radius:11px;padding:3px;margin-bottom:14px}
+.tabs button{flex:1;height:32px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted)}
+.tabs button.on{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(8,23,49,.1)}
+.stack{display:flex;height:12px;border-radius:7px;overflow:hidden;gap:2px;margin-bottom:14px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.lg{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--muted)}
+.lg i{width:10px;height:10px;border-radius:3px}
+.lg b{margin-left:auto;color:var(--text);font-family:var(--mono);font-weight:600;font-size:13px}
+.week{display:flex;align-items:flex-end;gap:7px;height:116px;position:relative;padding-top:6px}
+.wk{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.wk .col{width:100%;max-width:26px;border-radius:7px 7px 3px 3px;display:flex;flex-direction:column-reverse;overflow:hidden;background:var(--line2)}
+.wk span{font-size:10.5px;font-weight:700;color:var(--faint)}
+.wk.today span{color:var(--text)}
+.wk-foot{display:flex;justify-content:space-between;margin-top:12px;font-size:12.5px;color:var(--muted);font-weight:600}
+.wk-foot b{color:var(--text)}
+
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.q{background:var(--card);border-radius:16px;padding:13px 4px 11px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11.5px;font-weight:700;box-shadow:var(--shadow);border:1px solid rgba(8,23,49,.04)}
+.q .qi{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:#EAF0F8;color:var(--n700)}
+.q:active{transform:scale(.97)}
+.fine{font-size:11px;color:var(--faint);text-align:center;line-height:1.5;padding:6px 18px 0;text-wrap:balance}
+
+/* ---------- Logs ---------- */
+.lhead{background:var(--n900);color:#fff;padding:58px 16px 18px;position:relative;overflow:hidden}
+.lhead::before{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(34,195,131,.18),transparent 65%)}
+.ltop{display:flex;align-items:center;gap:10px;position:relative}
+.back{width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.1);display:grid;place-items:center;border:1px solid rgba(255,255,255,.12)}
+.ltop h2{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.ltop h2 small{display:block;font-size:12px;color:#93A3BF;font-weight:600;letter-spacing:0}
+.dates{display:flex;gap:7px;margin-top:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;position:relative}
+.dates::-webkit-scrollbar{display:none}
+.dc{flex:none;width:48px;padding:8px 0 7px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;gap:2px;color:#A9B8D2}
+.dc small{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.dc b{font-size:17px;color:#fff;font-weight:800}
+.dc i{width:6px;height:6px;border-radius:50%;margin-top:2px}
+.dc.on{background:#fff;color:var(--muted)}
+.dc.on b{color:var(--text)}
+
+.comp{padding:14px 16px;display:flex;align-items:center;gap:12px;margin-top:14px}
+.comp .ci{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none}
+.comp b{font-size:15px;font-weight:800;display:block}
+.comp span{font-size:12.5px;color:var(--muted);font-weight:600}
+.cert-pill{margin-left:auto;font-size:11px;font-weight:800;padding:6px 9px;border-radius:9px;white-space:nowrap;display:flex;gap:5px;align-items:center}
+.cert-pill svg.i{width:13px;height:13px}
+
+.graph{padding:16px 12px 14px}
+.graph-h{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 10px}
+.graph-h h3{font-size:15px;font-weight:800}
+.graph-h span{font-size:12px;color:var(--muted);font-weight:600}
+.graph svg{width:100%;display:block}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tc{padding:14px}
+.tc small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.tc b{display:block;font-size:24px;font-weight:800;letter-spacing:-.03em;margin-top:4px}
+.tc span{font-size:12px;color:var(--faint);font-weight:600}
+.meta{padding:4px 16px}
+.mrow{display:flex;justify-content:space-between;font-size:13px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.mrow:last-child{border:0}
+.mrow span{color:var(--muted);font-weight:600}
+.mrow b{font-weight:700;font-family:var(--mono);font-size:12.5px}
+.events{padding:6px 0}
+.ev{display:flex;gap:12px;padding:12px 16px;position:relative}
+.ev + .ev{border-top:1px solid var(--line2)}
+.ev .t{width:48px;font-family:var(--mono);font-size:13px;font-weight:600;padding-top:1px}
+.ev .sd{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font-size:10.5px;font-weight:800;flex:none}
+.ev .bd{flex:1;min-width:0}
+.ev .bd b{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ev .bd p{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.4;font-weight:500}
+.tag{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;letter-spacing:.03em;text-transform:uppercase}
+.ev .dur{font-family:var(--mono);font-size:12px;color:var(--faint);font-weight:500;white-space:nowrap;padding-top:2px}
+.actbar{position:sticky;bottom:96px;display:flex;gap:10px;padding:0 16px;margin-top:6px;z-index:5}
+.btn{flex:1;height:54px;border-radius:16px;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.out{background:#fff;border:1.5px solid var(--line);color:var(--n800);box-shadow:var(--shadow)}
+.btn.pri{background:linear-gradient(180deg,#1DB97B,#12996A);color:#fff;box-shadow:0 12px 24px -12px rgba(23,166,115,.85)}
+.btn.done{background:var(--greenBg);color:#0F7E56;box-shadow:none}
+.btn:active{transform:scale(.98)}
+
+/* ---------- Sheets ---------- */
+.scrim{position:absolute;inset:0;background:rgba(5,14,31,.5);z-index:80;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;background:#fff;border-radius:28px 28px 0 0;z-index:90;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding-bottom:28px}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:#D5DBE5;margin:10px auto 4px;flex:none}
+.sh-h{display:flex;align-items:center;gap:10px;padding:10px 20px 6px}
+.sh-h h3{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.sh-h p{font-size:12.5px;color:var(--muted);font-weight:600}
+.sh-h .x{margin-left:auto;width:36px;height:36px;border-radius:12px;background:var(--bg);display:grid;place-items:center}
+.sh-b{overflow-y:auto;padding:8px 20px 4px;scrollbar-width:none}
+.sh-b::-webkit-scrollbar{display:none}
+.opt{display:flex;align-items:center;gap:13px;width:100%;padding:13px 14px;border-radius:16px;border:1.5px solid var(--line);margin-bottom:8px;text-align:left;transition:all .15s}
+.opt .code{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:none}
+.opt b{font-size:15px;font-weight:800;display:block}
+.opt span{font-size:12px;color:var(--muted);font-weight:600}
+.opt .rad{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.opt.on{border-color:var(--n800);background:#F6F8FC}
+.opt.on .rad{border-color:var(--n800);background:var(--n800);color:#fff}
+.opt.on .rad::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.opt.dis{opacity:.55}
+.field{margin-top:6px}
+.field label{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin:10px 0 7px}
+.field textarea,.field input{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-size:14px;resize:none;outline:none;color:var(--text)}
+.field textarea:focus,.field input:focus{border-color:var(--n600)}
+.pills{display:flex;flex-wrap:wrap;gap:7px}
+.pill{padding:8px 12px;border-radius:99px;border:1.5px solid var(--line);font-size:12.5px;font-weight:700;color:var(--muted)}
+.pill.on{border-color:var(--n800);background:var(--n800);color:#fff}
+.info{display:flex;gap:10px;background:var(--bg);border-radius:14px;padding:12px 13px;font-size:12.5px;line-height:1.45;color:var(--muted);font-weight:600;margin-top:12px}
+.info svg.i{width:17px;height:17px;color:var(--n600);margin-top:1px}
+.info b{color:var(--text)}
+.sh-f{padding:14px 20px 0;display:flex;gap:10px}
+.kv{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line2);font-size:13.5px}
+.kv span{color:var(--muted);font-weight:600}
+.kv b{font-weight:700;display:flex;align-items:center;gap:6px}
+.kv:last-child{border:0}
+.okdot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.chk{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line2);width:100%;text-align:left;font-size:14px;font-weight:700}
+.chk .box{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;flex:none;transition:all .15s}
+.chk.on .box{background:var(--green);border-color:var(--green)}
+.chk.def .box{background:var(--red);border-color:var(--red)}
+.chk span{margin-left:auto;font-size:12px;color:var(--faint);font-weight:600}
+.tg{width:46px;height:28px;border-radius:99px;background:#D5DBE5;position:relative;transition:background .2s;flex:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.tg.on{background:var(--green)}
+.tg.on::after{transform:translateX(18px)}
+.tg.lock{opacity:.6}
+.stmt{font-size:15px;line-height:1.55;font-weight:600;padding:16px;border-radius:16px;background:#F6F8FC;border:1px solid var(--line);text-wrap:pretty}
+.hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.hold .prog{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.25)}
+.hold span{position:relative}
+.ev-pick{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border-radius:14px;border:1.5px solid var(--line);margin-bottom:7px;text-align:left}
+.ev-pick.on{border-color:var(--n800);background:#F6F8FC}
+.ev-pick .sd{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font-size:10.5px;font-weight:800;flex:none}
+.ev-pick b{font-size:13.5px;font-weight:700;display:block}
+.ev-pick span{font-size:12px;color:var(--muted);font-weight:600}
+.ev-pick .lk{margin-left:auto;color:var(--faint)}
+.ev-pick.lockd{opacity:.6}
+.success{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 10px 6px;gap:10px}
+.success .big{width:72px;height:72px;border-radius:50%;background:var(--greenBg);color:var(--green);display:grid;place-items:center;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+.success .big svg.i{width:34px;height:34px;stroke-width:2.6}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.success h4{font-size:19px;font-weight:800}
+.success p{font-size:13.5px;color:var(--muted);line-height:1.5;font-weight:600}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.toast{position:absolute;left:16px;right:16px;bottom:104px;background:var(--n900);color:#fff;border-radius:16px;padding:13px 15px;display:flex;align-items:center;gap:11px;font-size:13.5px;font-weight:700;z-index:100;transform:translateY(20px);opacity:0;transition:all .3s;pointer-events:none;box-shadow:0 14px 30px -10px rgba(5,14,31,.6)}
+.toast.on{transform:none;opacity:1}
+.toast .ti{width:28px;height:28px;border-radius:9px;background:rgba(34,195,131,.2);color:var(--green2);display:grid;place-items:center;flex:none}
+.toast svg.i{width:16px;height:16px}
+.fade-in{animation:fi .35s ease}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="side">
+    <div class="brand"><div class="brand-mark">E</div><div><b>Eyhab ELD</b><span>Driver app · Concept v0.1</span></div></div>
+    <div>
+      <h1>Hours of Service, at a glance.</h1>
+      <p style="margin-top:12px">A clickable two-screen concept: driver dashboard with live HOS clocks, and an electronic logbook with edit and certification workflows.</p>
+    </div>
+    <div class="ctl">
+      <label>Jump to screen</label>
+      <div class="seg" id="scrSeg"><button data-s="dash">Dashboard</button><button data-s="logs">Logs</button></div>
+    </div>
+    <div class="ctl">
+      <label>Demo clock speed</label>
+      <div class="seg" id="spdSeg"><button data-v="1">1×</button><button data-v="60">60×</button><button data-v="300">300×</button></div>
+    </div>
+    <div class="ctl"><button class="ghost" id="resetBtn">↺ Reset demo data</button></div>
+    <div class="disc">Concept prototype for presentation only. Not an FMCSA-registered or certified ELD. All drivers, vehicles, carriers and locations are sample data.</div>
+  </aside>
+
+  <div class="phone-wrap" id="pw">
+    <div class="phone"><div class="screen" id="screen">
+      <div class="island"></div>
+      <div class="sbar" id="sbar"><span class="num" id="clock">9:41</span><span class="ic">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.5c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8 .7C5.2.7 2.7 1.8.8 3.6L2 4.9a8.6 8.6 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.5 1.3l1.2-1.3A7 7 0 0 0 8 4.3 7 7 0 0 0 3.3 6.1l1.2 1.3c1-.8 2.2-1.3 3.5-1.3zM8 9.6l2-2.1a3 3 0 0 0-4 0z"/></svg>
+        <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="currentColor" opacity=".5"/></svg>
+      </span></div>
+
+      <div class="view" id="dash" data-screen-label="01 Dashboard"></div>
+      <div class="view hidden" id="logs" data-screen-label="02 Logs"></div>
+
+      <nav class="nav" id="nav"></nav>
+      <div class="scrim" id="scrim"></div>
+      <div class="sheet" id="sheet"></div>
+      <div class="toast" id="toast"><div class="ti"></div><span></span></div>
+      <div class="homebar"></div>
+    </div></div>
+  </div>
+</div>
+
+<script>
+/* ================= Icons ================= */
+const P={
+home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+logs:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/>',
+insp:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+set:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+chevL:'<path d="m15 18-6-6 6-6"/>',chevR:'<path d="m9 18 6-6-6-6"/>',
+bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+bt:'<path d="m7 7 10 10-5 5V2l5 5L7 17"/>',
+truck:'<path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+pencil:'<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+steer:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 14v7M10 12H3.5M14 12h6.5"/>',
+idc:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M5.5 17c.8-1.6 2-2.5 3.5-2.5s2.7.9 3.5 2.5"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>',
+send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+swap:'<path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/>',
+refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>'
+};
+const I=(n,s='')=>`<svg class="i" viewBox="0 0 24 24" ${s}>${P[n]}</svg>`;
+
+/* ================= Data ================= */
+const ST={
+ OFF:{label:'Off Duty',code:'OFF',color:'var(--OFF)',hex:'#8C99AF',bg:'#EEF1F5',fg:'#56637A'},
+ SB:{label:'Sleeper Berth',code:'SB',color:'var(--SB)',hex:'#5866E8',bg:'#ECEEFD',fg:'#3C49C6'},
+ D:{label:'Driving',code:'D',color:'var(--D)',hex:'#17A673',bg:'#E6F6EF',fg:'#0F7E56'},
+ ON:{label:'On Duty',code:'ON',color:'var(--ON)',hex:'#E29A12',bg:'#FDF3E1',fg:'#A86C00'}
+};
+const ORDER=['OFF','SB','D','ON'];
+const hm=s=>{const[a,b]=s.split(':');return +a*60+ +b};
+const E=(t,s,loc,note,odo)=>({t:hm(t),s,loc,note:note||'',odo,origin:s==='D'?'Auto':'Driver',edited:false});
+
+function seed(){
+ return [
+ {key:'2026-11-25',dow:'Wed',d:25,mon:'Nov',trailer:'TR-88310',bol:'BOL-55102',miles:592,certified:'Nov 25, 19:02',events:[
+  E('00:00','OFF','Houston, TX','',411120),E('06:00','ON','Houston, TX','Pre-trip inspection',411120),E('06:20','D','Houston, TX','',411120),
+  E('10:30','ON','Huntsville, TX','Fueling',411372),E('10:50','D','Huntsville, TX','',411372),E('13:15','OFF','Corsicana, TX','Meal break',411521),
+  E('13:45','D','Corsicana, TX','',411521),E('17:00','ON','Dallas, TX','Post-trip inspection',411712),E('17:20','OFF','Dallas, TX','',411712)]},
+ {key:'2026-11-26',dow:'Thu',d:26,mon:'Nov',trailer:'—',bol:'—',miles:0,certified:'Nov 26, 21:15',events:[E('00:00','OFF','Dallas, TX','Thanksgiving — home terminal',411712)]},
+ {key:'2026-11-27',dow:'Fri',d:27,mon:'Nov',trailer:'TR-88310',bol:'BOL-55388',miles:486,certified:'Nov 27, 18:40',events:[
+  E('00:00','OFF','Dallas, TX','',411712),E('07:00','ON','Dallas, TX','Pre-trip inspection',411712),E('07:30','D','Dallas, TX','',411712),
+  E('11:45','OFF','Texarkana, AR','30-min break',411968),E('12:15','D','Texarkana, AR','',411968),E('16:00','ON','Memphis, TN','Unloading',412198),
+  E('17:30','SB','Memphis, TN','',412198)]},
+ {key:'2026-11-28',dow:'Sat',d:28,mon:'Nov',trailer:'TR-90122',bol:'BOL-55410',miles:552,certified:null,events:[
+  E('00:00','SB','Memphis, TN','',412198),E('06:00','ON','Memphis, TN','Pre-trip inspection',412198),E('06:15','D','Memphis, TN','',412198),
+  E('14:50','OFF','Nashville, TN','',412718),E('15:20','D','Nashville, TN','',412718),E('16:00','ON','Nashville, TN','Post-trip inspection',412750),
+  E('16:30','OFF','Nashville, TN','',412750)]},
+ {key:'2026-11-29',dow:'Sun',d:29,mon:'Nov',trailer:'—',bol:'—',miles:0,certified:'Nov 29, 20:05',events:[E('00:00','OFF','Nashville, TN','',412750)]},
+ {key:'2026-11-30',dow:'Mon',d:30,mon:'Nov',trailer:'TR-90122',bol:'BOL-55612',miles:571,certified:'Nov 30, 21:48',events:[
+  E('00:00','OFF','Nashville, TN','',412750),E('05:00','ON','Nashville, TN','Pre-trip inspection',412750),E('05:30','D','Nashville, TN','',412750),
+  E('09:30','OFF','Jackson, TN','30-min break',412992),E('10:00','D','Jackson, TN','',412992),E('13:30','ON','Little Rock, AR','Loading',413205),
+  E('14:30','D','Little Rock, AR','',413205),E('16:30','ON','Texarkana, AR','Post-trip inspection',413321),E('17:00','OFF','Texarkana, AR','',413321),E('21:00','SB','Texarkana, AR','',413321)]},
+ {key:'2026-12-01',dow:'Tue',d:1,mon:'Dec',trailer:'TR-90122',bol:'BOL-55640',miles:476,certified:null,events:[
+  E('00:00','SB','Texarkana, AR','',413321),E('06:00','ON','Texarkana, AR','Pre-trip inspection',413321),E('06:30','D','Texarkana, AR','',413321),
+  E('10:00','OFF','Mount Pleasant, TX','30-min break',413530),E('10:30','D','Mount Pleasant, TX','',413530),E('14:00','ON','Dallas, TX','Unloading',413742),
+  E('15:00','D','Dallas, TX','',413742),E('16:00','ON','Denton, TX','Post-trip inspection',413797),E('16:30','OFF','Denton, TX','',413797),E('20:30','SB','Denton, TX','',413797)]},
+ {key:'2026-12-02',dow:'Wed',d:2,mon:'Dec',today:true,trailer:'TR-91407',bol:'BOL-55703',miles:0,certified:null,events:[
+  E('00:00','SB','Denton, TX','',413797),E('05:30','ON','Denton, TX','Pre-trip inspection · DVIR #4471',413797),E('06:00','D','Denton, TX','',413797),
+  E('08:40','ON','Ardmore, OK','Fueling',413952),E('09:05','OFF','Ardmore, OK','Meal break',413952)]}
+ ];
+}
+const ROUTE=[[0,'Ardmore, OK'],[28,'Davis, OK'],[42,'Pauls Valley, OK'],[64,'Purcell, OK'],[82,'Norman, OK'],[100,'Oklahoma City, OK'],[132,'Guthrie, OK'],[176,'Perry, OK'],[230,'Blackwell, OK'],[260,'Wellington, KS'],[292,'Wichita, KS']];
+
+const SAVE_KEY='eyhab-eld-v1';
+let S;
+function fresh(){return{days:seed(),now:9*60+41,sel:'2026-12-02',screen:'dash',sumTab:'today',speed:60,dvirDone:false,cycle70:true,shortHaul:false,notif:true}}
+function load(){try{const j=JSON.parse(localStorage.getItem(SAVE_KEY));if(j&&j.days)return j}catch(e){}return fresh()}
+function save(){localStorage.setItem(SAVE_KEY,JSON.stringify(S))}
+S=load();
+
+/* ================= HOS engine ================= */
+const today=()=>S.days.find(d=>d.today);
+const dayBy=k=>S.days.find(d=>d.key===k);
+const endOf=d=>d.today?S.now:1440;
+function segs(d){const ev=d.events,e=endOf(d);return ev.map((x,i)=>({...x,i,a:x.t,b:Math.min(i<ev.length-1?ev[i+1].t:e,e)})).filter(s=>s.b>s.a||s.i===ev.length-1)}
+function totals(d){const t={OFF:0,SB:0,D:0,ON:0};segs(d).forEach(s=>t[s.s]+=Math.max(0,s.b-s.a));return t}
+function violations(d){
+ const v=[];let run=0,nd=0;segs(d).forEach(s=>{const len=s.b-s.a;if(s.s==='D'){run+=len;nd=0;}else{nd+=len;if(nd>=30)run=0;}if(run>480&&!v.includes('break'))v.push('break')});
+ const t=totals(d);if(t.D>660)v.push('drive');
+ return v;
+}
+function curStatus(){const ev=today().events;return ev[ev.length-1]}
+function hos(){
+ const d=today(),t=totals(d),sg=segs(d);
+ const shiftStart=(d.events.find(e=>e.s==='ON'||e.s==='D')||{t:S.now}).t;
+ const driveLeft=Math.max(0,660-t.D);
+ const winLeft=Math.max(0,shiftStart+840-S.now);
+ let run=0,nd=0;sg.forEach(s=>{const len=s.b-s.a;if(s.s==='D'){run+=len;nd=0}else{nd+=len;if(nd>=30)run=0}});
+ const breakLeft=Math.max(0,480-run);
+ const lim=S.cycle70?4200:3600, nDays=S.cycle70?8:7;
+ const used=S.days.slice(-nDays).reduce((a,x)=>{const q=totals(x);return a+q.D+q.ON},0);
+ return{t,driveLeft,winLeft,breakLeft,cycLeft:Math.max(0,lim-used),used,lim,nDays,shiftStart,run};
+}
+const f2=n=>String(Math.floor(n)).padStart(2,'0');
+const hhmm=m=>`${Math.floor(m/60)}:${f2(m%60)}`;
+const hms=m=>{const s=Math.round(m*60);return `${f2(s/3600)}:${f2(s%3600/60)}:${f2(s%60)}`};
+const clk=m=>{m=Math.floor(m);return `${f2(m/60)}:${f2(m%60)}`};
+const clk12=m=>{m=Math.floor(m);let h=Math.floor(m/60)%24,ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${f2(m%60)} ${ap}`};
+const dur=m=>{m=Math.round(m);const h=Math.floor(m/60),mm=m%60;return h?`${h}h ${f2(mm)}m`:`${mm}m`};
+
+function miles(){ // miles driven today after the seeded 09:05 event
+ const d=today();let m=0;segs(d).forEach(s=>{if(s.s==='D'&&s.a>=S.__seedEnd)m+=(s.b-s.a)*62/60});return m}
+S.__seedEnd=9*60+5;
+function curLoc(){const m=miles();let l=ROUTE[0][1];ROUTE.forEach(r=>{if(m>=r[0])l=r[1]});return l}
+function curOdo(){return Math.round(413952+miles())}
+
+/* ================= Render: Dashboard ================= */
+const $=s=>document.querySelector(s);
+function ringSVG(p,color){const r=64,c=2*Math.PI*r;return `<svg viewBox="0 0 148 148"><circle cx="74" cy="74" r="${r}" fill="none" stroke="#EEF1F5" stroke-width="11"/><circle id="ringArc" cx="74" cy="74" r="${r}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" style="transition:stroke-dashoffset .8s,stroke .3s"/></svg>`}
+
+function renderDash(){
+ const cs=curStatus(),h=hos(),driving=cs.s==='D',st=ST[cs.s];
+ const tot=h.t;
+ $('#dash').innerHTML=`
+ <div class="hero">
+  <div class="hero-img" style="background-image:url('assets/truck.jpg')"></div>
+  <div class="hrow">
+   <div class="avatar">MR</div>
+   <div class="hello"><small>Good Morning, Driver</small><b>Marcus Reed</b></div>
+   <button class="iconbtn" aria-label="Notifications" onclick="openNotif()">${I('bell')}${S.notif?'<i class="dot"></i>':''}</button>
+  </div>
+  <div class="vehicle"><div class="vi">${I('truck')}</div><div><b>Unit 2417 · Freightliner Cascadia</b>VIN …4K7192 · CDL TX 48219375</div></div>
+  <div class="chips">
+   <button class="chip ok" onclick="openELD()"><i class="pulse"></i>ELD connected</button>
+   <button class="chip" onclick="openELD()">${I('bt')}Engine synced</button>
+   <span class="chip">${I('cal')}Cycle ${S.cycle70?'70h/8d':'60h/7d'}</span>
+  </div>
+ </div>
+ <div class="wrap">
+  <div class="card hos">
+   <div class="hos-top">
+    <div class="ring" id="ring">${ringSVG(h.driveLeft/660,driving?'#17A673':'#0C2147')}
+     <div class="ring-c"><small>Drive left</small><b class="num" data-live="driveLeft">${hms(h.driveLeft)}</b><span>of 11:00 limit</span></div></div>
+    <div class="cur">
+     <small>Current status</small>
+     <div class="badge ${driving?'live':''}" style="background:${st.bg};color:${st.fg}"><i></i>${st.label}</div>
+     <div class="since">Since <b>${clk(cs.t)}</b> · <b class="num" data-live="inStatus">${dur(S.now-cs.t)}</b><br>${I('pin','style="width:13px;height:13px;vertical-align:-2px"')} <span data-live="loc">${driving?curLoc():cs.loc}</span></div>
+    </div>
+   </div>
+   <div class="bars">
+    ${bar('14-hr duty window','winLeft',h.winLeft,840,'#0C2147')}
+    ${bar('Break required in','breakLeft',h.breakLeft,480,'#5866E8')}
+    ${bar(`${S.cycle70?70:60}-hr cycle remaining`,'cycLeft',h.cycLeft,h.lim,'#17A673')}
+   </div>
+  </div>
+
+  <div class="sec-h"><h3>Duty status</h3><button onclick="go('logs')">View log</button></div>
+  <div class="duty">${ORDER.map(k=>`<button class="dt ${cs.s===k?'on':''}" style="color:${ST[k].hex}" onclick="openStatus('${k}')">
+    <div class="code" style="background:${ST[k].hex}">${ST[k].code}</div><b style="color:var(--text)">${ST[k].label}</b><span data-live="tot_${k}">${hhmm(Math.floor(tot[k]))}</span></button>`).join('')}</div>
+
+  ${driving
+   ?`<button class="cta navy" onclick="openStatus()">${I('swap')}Change Status</button>`
+   :`<button class="cta" onclick="startDriving()">${I('steer')}Start Driving</button>`}
+  <div class="cta-sub">${driving?`${I('activity')}`:''}<span data-live="ctaSub">${driving?`Recording automatically · 62 mph · Odo ${curOdo().toLocaleString()} mi`:`Engine on · Unit 2417 ready · Odo ${curOdo().toLocaleString()} mi`}</span></div>
+
+  <div class="card sum">
+   <div class="tabs"><button class="${S.sumTab==='today'?'on':''}" onclick="S.sumTab='today';save();renderDash()">Today</button><button class="${S.sumTab==='week'?'on':''}" onclick="S.sumTab='week';save();renderDash()">8-day cycle</button></div>
+   <div id="sumBody">${S.sumTab==='today'?sumToday(tot):sumWeek(h)}</div>
+  </div>
+
+  <div class="sec-h"><h3>Quick access</h3></div>
+  <div class="quick">
+   <button class="q" onclick="go('logs')"><div class="qi">${I('logs')}</div>Logs</button>
+   <button class="q" onclick="openDVIR()"><div class="qi">${I('insp')}</div>Inspection</button>
+   <button class="q" onclick="openRoadside()"><div class="qi">${I('idc')}</div>Roadside</button>
+   <button class="q" onclick="openSettings()"><div class="qi">${I('set')}</div>Settings</button>
+  </div>
+  <p class="fine">Concept prototype · Not an FMCSA-registered ELD · Sample data</p>
+ </div>`;
+}
+P.activity='<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>';
+function bar(label,key,v,max,color){return `<div><div class="bar-h">${label}<span class="num" data-live="${key}">${hhmm(Math.floor(v))} left</span></div><div class="track"><div class="fill" data-fill="${key}" data-max="${max}" style="width:${v/max*100}%;background:${color}"></div></div></div>`}
+function sumToday(t){const all=Object.values(t).reduce((a,b)=>a+b,0)||1;
+ return `<div class="stack">${ORDER.map(k=>t[k]>0?`<i style="flex:${t[k]};background:${ST[k].hex}"></i>`:'').join('')}</div>
+ <div class="legend">${ORDER.map(k=>`<div class="lg"><i style="background:${ST[k].hex}"></i>${ST[k].label}<b>${hhmm(Math.floor(t[k]))}</b></div>`).join('')}</div>`}
+function sumWeek(h){const days=S.days.slice(-h.nDays);const mx=14*60;
+ return `<div class="week">${days.map(d=>{const t=totals(d);return `<div class="wk ${d.today?'today':''}"><div class="col" style="height:${Math.max(4,(t.D+t.ON)/mx*96)}px"><i style="height:${t.D/(t.D+t.ON||1)*100}%;background:${ST.D.hex}"></i><i style="height:${t.ON/(t.D+t.ON||1)*100}%;background:${ST.ON.hex}"></i></div><span>${d.dow[0]}${d.d}</span></div>`}).join('')}</div>
+ <div class="wk-foot"><span>On-duty used <b>${hhmm(Math.floor(h.used))}</b> / ${h.lim/60}:00</span><span>Available <b>${hhmm(Math.floor(h.cycLeft))}</b></span></div>`}
+
+/* ================= Render: Logs ================= */
+function graphSVG(d){
+ const L=30,R=40,W=360,G=W-L-R,top=18,rh=26,H=top+rh*4+4;
+ const x=m=>L+m/1440*G, y=k=>top+ORDER.indexOf(k)*rh+rh/2;
+ let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono" >`;
+ ORDER.forEach((k,i)=>{s+=`<rect x="${L}" y="${top+i*rh}" width="${G}" height="${rh}" fill="${i%2?'#FAFBFD':'#F4F6FA'}"/>`;
+  s+=`<text x="${L-6}" y="${top+i*rh+rh/2+3.5}" font-size="9.5" font-weight="600" text-anchor="end" fill="${ST[k].fg}">${ST[k].code}</text>`});
+ for(let h=0;h<=24;h++){const xx=x(h*60);s+=`<line x1="${xx}" x2="${xx}" y1="${top}" y2="${top+rh*4}" stroke="${h%6?'#E3E8EF':'#C9D1DD'}" stroke-width="${h%6?.6:1}"/>`;
+  if(h%3===0){const lb=h===0||h===24?'M':h===12?'N':h>12?h-12:h;s+=`<text x="${xx}" y="11" font-size="9" text-anchor="middle" fill="#94A0B4">${lb}</text>`}
+  if(h<24) for(let q=1;q<4;q++){const qx=x(h*60+q*15);ORDER.forEach((k,i)=>{s+=`<line x1="${qx}" x2="${qx}" y1="${top+i*rh}" y2="${top+i*rh+(q===2?8:5)}" stroke="#D5DBE5" stroke-width=".5"/>`})}}
+ const sg=segs(d);
+ sg.forEach(g=>{s+=`<rect x="${x(g.a)}" y="${y(g.s)-6}" width="${Math.max(.5,x(g.b)-x(g.a))}" height="12" rx="2" fill="${ST[g.s].hex}" opacity=".22"/>`});
+ let p='';sg.forEach((g,i)=>{p+=(i?`L${x(g.a)},${y(g.s)}`:`M${x(g.a)},${y(g.s)}`)+`L${x(g.b)},${y(g.s)}`});
+ s+=`<path d="${p}" fill="none" stroke="#0C2147" stroke-width="2" stroke-linejoin="round"/>`;
+ sg.forEach(g=>{s+=`<line x1="${x(g.a)}" x2="${x(g.b)}" y1="${y(g.s)}" y2="${y(g.s)}" stroke="${ST[g.s].hex}" stroke-width="3.2" stroke-linecap="round"/>`});
+ if(d.today){const nx=x(S.now);s+=`<line x1="${nx}" x2="${nx}" y1="${top-2}" y2="${top+rh*4}" stroke="#D9434B" stroke-width="1.2" stroke-dasharray="2 2"/><circle cx="${nx}" cy="${y(curStatus().s)}" r="4" fill="#fff" stroke="#D9434B" stroke-width="2"/>`}
+ const t=totals(d);ORDER.forEach((k,i)=>{s+=`<text x="${W-4}" y="${top+i*rh+rh/2+3.5}" font-size="10.5" font-weight="600" text-anchor="end" fill="#0A1730">${hhmm(Math.floor(t[k]))}</text>`});
+ s+=`<line x1="${L+G}" x2="${L+G}" y1="${top}" y2="${top+rh*4}" stroke="#C9D1DD"/>`;
+ return s+'</svg>';
+}
+function renderLogs(){
+ const d=dayBy(S.sel),t=totals(d),v=violations(d);
+ const drv=Math.floor(t.D),left=d.today?hos().driveLeft:Math.max(0,660-t.D);
+ const ok=!v.length;
+ const vtxt=v.map(x=>x==='break'?'30-minute break not taken within 8 hrs driving':'11-hour driving limit exceeded').join(' · ');
+ const ev=segs(d).slice().reverse();
+ $('#logs').innerHTML=`
+ <div class="lhead">
+  <div class="ltop"><button class="back" aria-label="Back to dashboard" onclick="go('dash')">${I('chevL')}</button>
+   <h2>Electronic Logs<small>Marcus Reed · Unit 2417</small></h2>
+   <button class="back" style="margin-left:auto" aria-label="Pick date" onclick="openDatePick()">${I('cal')}</button></div>
+  <div class="dates" id="dates">${S.days.map(x=>{const vv=violations(x).length;const dot=vv?'#F06A71':x.certified?'#22C383':'#F5B62A';
+   return `<button class="dc ${x.key===S.sel?'on':''}" onclick="selDate('${x.key}')"><small>${x.today?'Today':x.dow}</small><b>${x.d}</b><i style="background:${dot}"></i></button>`}).join('')}</div>
+ </div>
+ <div class="wrap fade-in" key="${S.sel}">
+  <div class="card comp">
+   <div class="ci" style="background:${ok?'var(--greenBg)':'var(--redBg)'};color:${ok?'var(--green)':'var(--red)'}">${I(ok?'shield':'alert')}</div>
+   <div style="min-width:0"><b>${ok?'No HOS violations':`${v.length} HOS violation${v.length>1?'s':''}`}</b><span>${ok?(d.today?'Within limits as of '+clk(S.now):'All limits met for this day'):vtxt}</span></div>
+   <span class="cert-pill" style="background:${d.certified?'var(--greenBg)':'var(--amberBg)'};color:${d.certified?'#0F7E56':'#A86C00'}">${d.certified?I('check')+'Certified':'Uncertified'}</span>
+  </div>
+
+  <div class="card graph">
+   <div class="graph-h"><h3>24-hour duty status</h3><span>${d.dow}, ${d.mon} ${d.d} · CST</span></div>
+   <div id="graphBox">${graphSVG(d)}</div>
+  </div>
+
+  <div class="tot">
+   <div class="card tc"><small>Total driving</small><b class="num" data-live-l="drv" style="color:var(--D)">${hhmm(drv)}</b><span>of 11:00 daily limit</span></div>
+   <div class="card tc"><small>Drive available</small><b class="num" data-live-l="left">${hhmm(Math.floor(left))}</b><span>${d.today?'remaining in shift':'unused at day end'}</span></div>
+   <div class="card tc"><small>On duty</small><b class="num" data-live-l="on" style="color:var(--ON)">${hhmm(Math.floor(t.ON+t.D))}</b><span>incl. driving</span></div>
+   <div class="card tc"><small>Off + Sleeper</small><b class="num" data-live-l="off" style="color:var(--SB)">${hhmm(Math.floor(t.OFF+t.SB))}</b><span>rest recorded</span></div>
+  </div>
+
+  <div class="card meta">
+   <div class="mrow"><span>Carrier</span><b>Eyhab Freight · DOT 3348127</b></div>
+   <div class="mrow"><span>Trailer · Shipping doc</span><b>${d.trailer} · ${d.bol}</b></div>
+   <div class="mrow"><span>Distance</span><b data-live-l="mi">${d.today?Math.round(155+miles()):d.miles} mi</b></div>
+  </div>
+
+  <div class="sec-h"><h3>Duty status changes</h3><span style="font-size:12px;color:var(--muted);font-weight:600">${d.events.length} events</span></div>
+  <div class="card events">${ev.map(g=>evRow(g,d)).join('')}</div>
+  <p class="fine">Driving segments are recorded automatically from engine data and cannot be shortened. Edits require an annotation and are retained with the original record.</p>
+  <div style="height:70px"></div>
+ </div>
+ <div class="actbar">
+  <button class="btn out" onclick="openEdit()">${I('pencil')}Edit Log</button>
+  ${d.certified?`<button class="btn done" onclick="toast('Log certified ${d.certified}','check')">${I('check')}Certified</button>`
+   :`<button class="btn pri" onclick="openCertify()">${I('shield')}Certify Log</button>`}
+ </div>`;
+}
+function evRow(g,d){const st=ST[g.s];const live=d.today&&g.i===d.events.length-1;
+ return `<div class="ev"><div class="t">${clk(g.t)}</div><div class="sd" style="background:${st.hex}">${st.code}</div>
+ <div class="bd"><b>${st.label}${g.origin==='Auto'?`<span class="tag" style="background:#EAF0F8;color:var(--n600)">Auto</span>`:''}${g.edited?`<span class="tag" style="background:var(--amberBg);color:#A86C00">Edited</span>`:''}${live?`<span class="tag" style="background:var(--greenBg);color:#0F7E56">Current</span>`:''}</b>
+ <p>${g.loc}${g.note?' · '+g.note:''}<br><span style="font-family:var(--mono);font-size:11.5px;color:var(--faint)">Odo ${g.odo.toLocaleString()} · ${g.origin==='Auto'?'Recorded by ELD':'Driver entry'}</span></p></div>
+ <div class="dur" ${live?'data-live-l="evdur"':''}>${dur(g.b-g.a)}</div></div>`}
+
+/* ================= Nav ================= */
+function renderNav(){
+ const items=[['dash','home','Home'],['logs','logs','Logs'],['insp','insp','Inspect'],['set','set','Settings']];
+ $('#nav').innerHTML=items.map(([k,ic,l])=>`<button class="${S.screen===k?'on':''}" onclick="navTo('${k}')">${I(ic)}${l}</button>`).join('');
+}
+function navTo(k){if(k==='insp')return openDVIR();if(k==='set')return openSettings();go(k)}
+function go(s,keepSel){S.screen=s;if(s==='logs'&&!keepSel){}save();
+ $('#dash').classList.toggle('hidden',s!=='dash');$('#logs').classList.toggle('hidden',s!=='logs');
+ s==='dash'?renderDash():renderLogs();
+ $('#'+s).scrollTop=0;renderNav();syncSide();}
+function selDate(k){S.sel=k;save();const sc=$('#logs').scrollTop;const dl=$('#dates')?.scrollLeft;renderLogs();$('#logs').scrollTop=sc;if(dl!=null)$('#dates').scrollLeft=dl}
+function rerender(){const v=$('#'+S.screen);const sc=v.scrollTop;const dl=$('#dates')?.scrollLeft;S.screen==='dash'?renderDash():renderLogs();v.scrollTop=sc;if(dl!=null&&$('#dates'))$('#dates').scrollLeft=dl}
+
+/* ================= Sheets ================= */
+let sheetClose=null;
+function openSheet(html,onClose){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('on');$('#scrim').classList.add('on');sheetClose=onClose||null}
+function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');if(sheetClose)sheetClose();sheetClose=null}
+$('#scrim').onclick=closeSheet;
+const head=(t,p)=>`<div class="sh-h"><div><h3>${t}</h3>${p?`<p>${p}</p>`:''}</div><button class="x" onclick="closeSheet()" aria-label="Close">${I('x')}</button></div>`;
+let tt;function toast(msg,ic='check'){const t=$('#toast');t.querySelector('span').textContent=msg;t.querySelector('.ti').innerHTML=I(ic);t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* --- status change --- */
+let pend=null,pendNote='';
+function openStatus(pre){
+ const cs=curStatus();pend=pre||(cs.s==='D'?'ON':'D');pendNote='';
+ if(pre&&pre===cs.s){toast(`Already ${ST[pre].label} since ${clk(cs.t)}`,'info');return}
+ drawStatus();
+}
+function drawStatus(){
+ const cs=curStatus(),driving=cs.s==='D';
+ const notes={OFF:['Meal break','Personal conveyance','End of shift'],SB:['10-hr rest','Split sleeper'],D:[],ON:['Fueling','Loading/Unloading','Inspection','Yard move']};
+ openSheet(head('Change duty status',`Current: ${ST[cs.s].label} since ${clk(cs.t)}`)+
+ `<div class="sh-b">${ORDER.map(k=>{const dis=k===cs.s;const sub={OFF:'Rest, breaks, personal time',SB:'Rest in sleeper berth',D:'Auto-detected above 5 mph',ON:'Working, not driving'}[k];
+  return `<button class="opt ${pend===k?'on':''} ${dis?'dis':''}" ${dis?'disabled':''} onclick="pend='${k}';pendNote='';drawStatus()"><div class="code" style="background:${ST[k].hex}">${ST[k].code}</div><div><b>${ST[k].label}</b><span>${dis?'Current status':sub}</span></div><i class="rad"></i></button>`}).join('')}
+  ${notes[pend]&&notes[pend].length?`<div class="field"><label>Annotation (optional)</label><div class="pills">${notes[pend].map(n=>`<button class="pill ${pendNote===n?'on':''}" onclick="pendNote=pendNote==='${n}'?'':'${n}';drawStatus()">${n}</button>`).join('')}</div></div>`:''}
+  <div class="info">${I('pin')}<div>Recorded at <b>${clk12(S.now)}</b> · <b>${driving?curLoc():curStatus().loc}</b><br>Odometer ${curOdo().toLocaleString()} mi · Engine hrs 18,402.6</div></div>
+ </div>
+ <div class="sh-f"><button class="btn out" onclick="closeSheet()">Cancel</button><button class="btn pri" style="flex:1.4" onclick="commitStatus()">Confirm ${ST[pend].label}</button></div>`);
+}
+function commitStatus(){
+ const d=today(),cs=curStatus(),loc=cs.s==='D'?curLoc():cs.loc;
+ d.events.push({t:S.now,s:pend,loc,note:pendNote,odo:curOdo(),origin:pend==='D'?'Auto':'Driver',edited:false});
+ if(d.certified){d.certified=null}
+ save();closeSheet();rerender();toast(`Status changed to ${ST[pend].label} · ${clk(S.now)}`,'check');
+}
+function startDriving(){
+ const h=hos();
+ if(h.driveLeft<=0||h.winLeft<=0){toast('No driving time available — rest required','alert');return}
+ pend='D';pendNote='';commitStatus();
+}
+
+/* --- edit log --- */
+let eSel=null,eNote='',eReason='';
+function openEdit(){eSel=null;eNote='';eReason='';drawEdit()}
+function drawEdit(){
+ const d=dayBy(S.sel);
+ openSheet(head('Edit log',`${d.dow}, ${d.mon} ${d.d} · Select an event to annotate`)+
+ `<div class="sh-b">${d.events.map((e,i)=>{const lk=e.origin==='Auto';const st=ST[e.s];
+  return `<button class="ev-pick ${eSel===i?'on':''} ${lk?'lockd':''}" onclick="${lk?`toast('Auto-recorded driving cannot be edited','lock')`:`eSel=${i};eNote='${e.note.replace(/'/g,"\\'")}';drawEdit()`}"><div class="sd" style="background:${st.hex}">${st.code}</div><div><b>${clk(e.t)} · ${st.label}</b><span>${e.loc}${e.note?' · '+e.note:''}</span></div><span class="lk">${lk?I('lock'):I('chevR')}</span></button>`}).join('')}
+  ${eSel!=null?`<div class="field"><label>Annotation</label><div class="pills" style="margin-bottom:9px">${['Pre-trip inspection','Fueling','Loading/Unloading','Personal conveyance','Yard move','Traffic delay'].map(n=>`<button class="pill ${eNote===n?'on':''}" onclick="eNote='${n}';drawEdit()">${n}</button>`).join('')}</div>
+   <label>Reason for edit (required)</label><input id="eReason" placeholder="e.g. Forgot to note fueling stop" value="${eReason}" oninput="eReason=this.value;document.getElementById('eSave').disabled=!this.value.trim();document.getElementById('eSave').style.opacity=this.value.trim()?1:.45"></div>`:''}
+  <div class="info">${I('info')}<div>Edits are saved as annotations alongside the original record. ${d.certified?'<b>This log will need to be re-certified.</b>':'Your carrier may review edits.'}</div></div>
+ </div>
+ <div class="sh-f"><button class="btn out" onclick="closeSheet()">Cancel</button><button class="btn pri" id="eSave" style="flex:1.4;opacity:${eSel!=null&&eReason.trim()?1:.45}" ${eSel!=null&&eReason.trim()?'':'disabled'} onclick="saveEdit()">Save edit</button></div>`);
+}
+function saveEdit(){
+ const d=dayBy(S.sel),e=d.events[eSel];e.note=eNote||e.note;e.edited=true;e.reason=eReason;const wasCert=!!d.certified;d.certified=null;save();
+ openSheet(head('Edit saved','')+`<div class="sh-b"><div class="success"><div class="big">${I('check')}</div><h4>Annotation added</h4><p>${clk(e.t)} ${ST[e.s].label} now reads “${e.note}”.<br>Reason: ${eReason}</p></div>${wasCert?`<div class="info">${I('alert')}<div><b>Re-certification required.</b> This log was certified before the edit.</div></div>`:''}</div><div class="sh-f"><button class="btn pri" onclick="closeSheet()">Done</button></div>`);
+ rerender();
+}
+
+/* --- certify --- */
+function openCertify(){
+ const d=dayBy(S.sel),t=totals(d),v=violations(d);
+ openSheet(head('Certify log',`${d.dow}, ${d.mon} ${d.d}, 2026`)+
+ `<div class="sh-b">
+  <div class="stmt">“I hereby certify that my data entries and my record of duty status for this 24-hour period are true and correct.”</div>
+  <div style="margin-top:10px">${ORDER.map(k=>`<div class="kv"><span>${ST[k].label}</span><b class="num">${hhmm(Math.floor(t[k]))}</b></div>`).join('')}</div>
+  ${v.length?`<div class="info" style="background:var(--redBg)">${I('alert','style="color:var(--red)"')}<div><b>${v.length} violation on record.</b> Certifying confirms accuracy; it does not remove the violation.</div></div>`:''}
+  ${d.today?`<div class="info">${I('clock')}<div>This day is still in progress. New events will require you to re-certify.</div></div>`:''}
+ </div>
+ <div class="sh-f"><button class="btn out" onclick="closeSheet()">Not ready</button><button class="btn pri hold" id="holdBtn" style="flex:1.5"><i class="prog"></i><span>Hold to agree & sign</span></button></div>`);
+ const b=$('#holdBtn'),pg=b.querySelector('.prog');let raf,st0;
+ const stop=()=>{cancelAnimationFrame(raf);pg.style.transition='width .2s';pg.style.width='0'};
+ const step=ts=>{if(!st0)st0=ts;const p=Math.min(1,(ts-st0)/1100);pg.style.width=p*100+'%';if(p<1)raf=requestAnimationFrame(step);else certify()};
+ b.onpointerdown=e=>{e.preventDefault();pg.style.transition='none';st0=0;raf=requestAnimationFrame(step)};
+ b.onpointerup=b.onpointerleave=stop;
+}
+function certify(){
+ const d=dayBy(S.sel);d.certified=`${d.mon} ${d.d}, ${clk(S.now)}`;save();
+ openSheet(head('Log certified','')+`<div class="sh-b"><div class="success"><div class="big">${I('check')}</div><h4>Signed by Marcus Reed</h4><p>${d.dow}, ${d.mon} ${d.d} certified at ${clk12(S.now)}.<br>The record is ready for carrier review and roadside transfer.</p></div></div><div class="sh-f"><button class="btn pri" onclick="closeSheet()">Done</button></div>`);
+ rerender();
+}
+
+/* --- date picker (calendar sheet) --- */
+function openDatePick(){
+ openSheet(head('Select log date','Records available for current 8-day cycle')+`<div class="sh-b">${S.days.slice().reverse().map(x=>{const v=violations(x).length,t=totals(x);
+ return `<button class="ev-pick ${x.key===S.sel?'on':''}" onclick="selDate('${x.key}');closeSheet()"><div class="sd" style="background:${v?'var(--red)':x.certified?'var(--green)':'var(--ON)'}">${x.d}</div><div><b>${x.today?'Today · ':''}${x.dow}, ${x.mon} ${x.d}</b><span>Driving ${hhmm(Math.floor(t.D))} · ${v?'Violation':x.certified?'Certified':'Needs certification'}</span></div><span class="lk">${I('chevR')}</span></button>`}).join('')}</div>`);
+}
+
+/* --- ELD device --- */
+function openELD(){
+ openSheet(head('ELD connection','Device paired over Bluetooth LE')+`<div class="sh-b">
+  <div class="kv"><span>Status</span><b><i class="okdot"></i>Connected</b></div>
+  <div class="kv"><span>Engine synchronization</span><b><i class="okdot"></i>Synced · J1939</b></div>
+  <div class="kv"><span>Device</span><b style="font-family:var(--mono);font-size:12.5px">EY-ELD-1 · SN 70A3-2291</b></div>
+  <div class="kv"><span>Firmware</span><b style="font-family:var(--mono);font-size:12.5px">2.4.1</b></div>
+  <div class="kv"><span>Malfunctions</span><b>None</b></div>
+  <div class="kv"><span>Data diagnostics</span><b>None</b></div>
+  <div class="kv"><span>Last data sync</span><b class="num">${clk(S.now)} CST</b></div>
+  <div class="info">${I('info')}<div>Production builds will monitor power, synchronization, timing, positioning and data-recording diagnostics, and alert the driver on any malfunction.</div></div>
+ </div><div class="sh-f"><button class="btn out" onclick="closeSheet()">Close</button><button class="btn pri" id="diag" style="flex:1.4" onclick="runDiag()">${I('refresh')}Run diagnostics</button></div>`);
+}
+function runDiag(){const b=$('#diag');b.innerHTML='<i class="spin"></i>Checking…';setTimeout(()=>{closeSheet();toast('All diagnostics passed · No malfunctions','shield')},1500)}
+
+/* --- DVIR --- */
+let dv={};
+function openDVIR(){dv={};drawDVIR()}
+const DV_ITEMS=['Service brakes & air lines','Tires, wheels & rims','Lights & reflectors','Coupling devices','Steering mechanism','Horn & wipers','Mirrors','Emergency equipment'];
+function drawDVIR(){
+ const n=Object.values(dv).filter(Boolean).length,def=Object.values(dv).filter(x=>x==='def').length;
+ openSheet(head(S.dvirDone?'Post-trip inspection':'En-route inspection','Unit 2417 · Trailer TR-91407 · Pre-trip completed 05:42')+`<div class="sh-b">
+  ${DV_ITEMS.map((t,i)=>`<button class="chk ${dv[i]==='ok'?'on':dv[i]==='def'?'def':''}" onclick="dv[${i}]=dv[${i}]==='ok'?'def':dv[${i}]==='def'?null:'ok';drawDVIR()"><i class="box">${dv[i]==='ok'?I('check','style="width:15px;height:15px;stroke-width:3"'):dv[i]==='def'?I('x','style="width:14px;height:14px;stroke-width:3"'):''}</i>${t}<span>${dv[i]==='ok'?'Satisfactory':dv[i]==='def'?'Defect':'Tap to check'}</span></button>`).join('')}
+  <div class="info">${I('info')}<div>Tap once for satisfactory, twice to report a defect. <b>${n}/${DV_ITEMS.length}</b> checked${def?` · <b style="color:var(--red)">${def} defect${def>1?'s':''}</b>`:''}.</div></div>
+ </div><div class="sh-f"><button class="btn out" onclick="dv={};DV_ITEMS.forEach((_,i)=>dv[i]='ok');drawDVIR()">Mark all OK</button><button class="btn pri" style="flex:1.4;opacity:${n===DV_ITEMS.length?1:.45}" ${n===DV_ITEMS.length?'':'disabled'} onclick="submitDVIR(${def})">Sign & submit</button></div>`);
+}
+function submitDVIR(def){S.dvirDone=true;save();closeSheet();toast(def?`DVIR submitted · ${def} defect(s) sent to maintenance`:'DVIR submitted · No defects','check')}
+
+/* --- Roadside --- */
+function openRoadside(){
+ openSheet(head('Roadside inspection','Share records of duty status with an officer')+`<div class="sh-b">
+  <button class="opt" onclick="go('logs');closeSheet();toast('Showing inspection view — hand device to officer','idc')"><div class="code" style="background:var(--n800)">${I('logs','style="width:18px;height:18px"')}</div><div><b>Display logs</b><span>Today + previous 7 days on screen</span></div></button>
+  <button class="opt" onclick="xfer(this,'Web services')"><div class="code" style="background:var(--green)">${I('send','style="width:18px;height:18px"')}</div><div><b>Transfer via web services</b><span>Send output file to FMCSA</span></div></button>
+  <button class="opt" onclick="xfer(this,'Email')"><div class="code" style="background:var(--SB)">${I('send','style="width:18px;height:18px"')}</div><div><b>Transfer via email</b><span>Encrypted file attachment</span></div></button>
+  <div class="field"><label>Output file comment</label><input placeholder="Routing code from officer (optional)"></div>
+  <div class="info">${I('info')}<div>Simulated transfer. Production builds require FMCSA-registered transfer methods.</div></div>
+ </div>`);
+}
+function xfer(el,m){el.querySelector('span').textContent='Transferring…';setTimeout(()=>{closeSheet();toast(`${m} transfer sent (simulated)`,'send')},1200)}
+
+/* --- Settings --- */
+function openSettings(){
+ openSheet(head('Settings','Driver & HOS preferences')+`<div class="sh-b">
+  <div class="kv"><span>Driver</span><b>Marcus Reed</b></div>
+  <div class="kv"><span>CDL</span><b style="font-family:var(--mono);font-size:12.5px">TX 48219375</b></div>
+  <div class="kv"><span>Carrier</span><b>Eyhab Freight · DOT 3348127</b></div>
+  <div class="kv"><span>Home terminal time</span><b>Central (CST)</b></div>
+  <div class="field"><label>Cycle rule</label><div class="tabs" style="margin:0"><button class="${S.cycle70?'on':''}" onclick="S.cycle70=true;save();rerender();openSettings()">USA 70h / 8 days</button><button class="${!S.cycle70?'on':''}" onclick="S.cycle70=false;save();rerender();openSettings()">USA 60h / 7 days</button></div></div>
+  <div class="kv" style="margin-top:6px"><span>Short-haul exemption</span><button class="tg ${S.shortHaul?'on':''}" onclick="S.shortHaul=!S.shortHaul;save();this.classList.toggle('on');toast('Short-haul exemption '+(S.shortHaul?'enabled':'disabled'),'info')"></button></div>
+  <div class="kv"><span>HOS alerts & reminders</span><button class="tg ${S.notif?'on':''}" onclick="S.notif=!S.notif;save();this.classList.toggle('on');rerender()"></button></div>
+  <div class="kv"><span>Automatic drive detection</span><button class="tg on lock" onclick="toast('Required — driving is recorded automatically','lock')"></button></div>
+ </div><div class="sh-f"><button class="btn out" onclick="closeSheet();toast('Signed out (demo) — session preserved','info')">Sign out</button></div>`);
+}
+function openNotif(){
+ const h=hos();
+ openSheet(head('Alerts','')+`<div class="sh-b">
+  <div class="ev-pick"><div class="sd" style="background:var(--ON)">${I('clock','style="width:15px;height:15px"')}</div><div><b>Duty window closes at ${clk(h.shiftStart+840)}</b><span>${hhmm(Math.floor(h.winLeft))} remaining in your 14-hr window</span></div></div>
+  <div class="ev-pick"><div class="sd" style="background:var(--red)">${I('alert','style="width:15px;height:15px"')}</div><div><b>Uncertified logs</b><span>${S.days.filter(x=>!x.certified&&!x.today).map(x=>x.mon+' '+x.d).join(', ')||'None'}</span></div><span class="lk" onclick="closeSheet();go('logs')">${I('chevR')}</span></div>
+  <div class="ev-pick"><div class="sd" style="background:var(--green)">${I('check','style="width:15px;height:15px"')}</div><div><b>Pre-trip DVIR accepted</b><span>Unit 2417 · 05:42 · No defects</span></div></div>
+ </div>`,()=>{S.notif=false;save();if(S.screen==='dash')rerender()});
+}
+
+/* ================= Live tick ================= */
+function live(){
+ $('#clock').textContent=(()=>{const m=Math.floor(S.now);let h=Math.floor(m/60)%12||12;return `${h}:${f2(m%60)}`})();
+ const h=hos(),cs=curStatus();
+ if(S.screen==='dash'){
+  const set=(k,v)=>{const e=document.querySelector(`[data-live="${k}"]`);if(e)e.textContent=v};
+  set('driveLeft',hms(h.driveLeft));set('inStatus',dur(S.now-cs.t));
+  ['winLeft','breakLeft','cycLeft'].forEach(k=>{set(k,hhmm(Math.floor(h[k]))+' left');const f=document.querySelector(`[data-fill="${k}"]`);if(f)f.style.width=h[k]/+f.dataset.max*100+'%'});
+  ORDER.forEach(k=>set('tot_'+k,hhmm(Math.floor(h.t[k]))));
+  if(cs.s==='D'){set('loc',curLoc());set('ctaSub',`Recording automatically · 62 mph · Odo ${curOdo().toLocaleString()} mi`)}
+  const a=$('#ringArc');if(a){const c=2*Math.PI*64;a.style.strokeDashoffset=c*(1-h.driveLeft/660)}
+ } else if(S.sel===today().key){
+  const d=today(),t=totals(d);$('#graphBox').innerHTML=graphSVG(d);
+  const set=(k,v)=>{const e=document.querySelector(`[data-live-l="${k}"]`);if(e)e.textContent=v};
+  set('drv',hhmm(Math.floor(t.D)));set('left',hhmm(Math.floor(h.driveLeft)));set('on',hhmm(Math.floor(t.ON+t.D)));set('off',hhmm(Math.floor(t.OFF+t.SB)));
+  set('evdur',dur(S.now-cs.t));set('mi',Math.round(155+miles())+' mi');
+ }
+ // auto: force break at limits
+ if(cs.s==='D'&&(h.driveLeft<=0||h.winLeft<=0)){pend='ON';pendNote='Drive limit reached';commitStatus();toast('Driving limit reached — status set to On Duty','alert')}
+}
+let last=performance.now(),acc=0;
+setInterval(()=>{const n=performance.now();const dt=(n-last)/1000;last=n;
+ if(S.now<23*60+59){S.now+=dt*S.speed/60;acc+=dt;if(acc>2){save();acc=0}}live();},250);
+
+/* ================= Side controls + scaling ================= */
+function syncSide(){document.querySelectorAll('#scrSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.screen));
+ document.querySelectorAll('#spdSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.speed))}
+document.querySelectorAll('#scrSeg button').forEach(b=>b.onclick=()=>{closeSheet();go(b.dataset.s)});
+document.querySelectorAll('#spdSeg button').forEach(b=>b.onclick=()=>{S.speed=+b.dataset.v;save();syncSide();toast(`Demo clock ${S.speed}× ${S.speed>1?'(1 sec = '+(S.speed/60)+' min)':'(real time)'}`,'clock')});
+$('#resetBtn').onclick=()=>{S=fresh();save();closeSheet();go('dash');toast('Demo data reset to 9:41 AM','refresh')};
+function fit(){const s=Math.min(1,(innerHeight-32)/844,(innerWidth-24)/390);$('#pw').style.transform=`scale(${s})`;$('#pw').style.margin=`${-(844*(1-s))/2}px ${-(390*(1-s))/2}px`}
+addEventListener('resize',fit);fit();
+go(S.screen==='logs'?'logs':'dash');live();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
